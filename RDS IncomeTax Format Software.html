@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<title>आयकर आगणन सॉफ्टवेयर - Master Edition v15</title>
+<style>
+  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; color: #000000; }
+  body { background: #f0f9ff; margin: 0; padding: 12px; color: #000000; }
+
+  /* Control Toolbar */
+  .toolbar {
+    max-width: 1120px; margin: 0 auto 10px auto; background: linear-gradient(135deg, #1e3a8a, #0f766e);
+    padding: 12px 16px; border-radius: 8px; box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+  }
+  .toolbar h2 { margin: 0; font-size: 16px; color: #ffffff !important; }
+  .btn-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  button {
+    border: none; padding: 7px 12px; border-radius: 5px; font-weight: 700; cursor: pointer;
+    font-size: 12px; transition: 0.2s; color: #ffffff !important;
+  }
+  .btn-new { background: #475569; }
+  .btn-save { background: #16a34a; }
+  .btn-del { background: #dc2626; }
+  .btn-sum { background: #7c3aed; }
+  .btn-print { background: #d97706; }
+  .btn-excel { background: #0284c7; }
+  select.master-select { padding: 7px; border-radius: 5px; border: 1px solid #000; font-weight: 700; min-width: 210px; background: #fff; color: #000000 !important; }
+
+  /* Settings Bar */
+  .settings-bar {
+    max-width: 1120px; margin: 0 auto 10px auto; background: #fef3c7; border: 1.5px solid #000;
+    padding: 8px 14px; border-radius: 6px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 12px; font-weight: 600;
+  }
+  .settings-bar input[type="number"] { width: 45px; padding: 2px; text-align: center; font-weight: 700; border: 1px solid #000; border-radius: 3px; background: #fff; color: #000000 !important; }
+  .settings-bar select { padding: 3px 6px; font-weight: 700; border: 1px solid #000; border-radius: 3px; background: #fff; color: #000000 !important; }
+
+  /* A4 Sheet */
+  .sheet {
+    max-width: 1120px; margin: 0 auto; background: #ffffff; padding: 14px;
+    border-radius: 6px; box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+  }
+  .form-title {
+    text-align: center; font-size: 16px; font-weight: 800; color: #000000 !important;
+    background: #dbeafe; padding: 5px; border: 1.5px solid #000; border-bottom: none;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 11.5px; table-layout: fixed; }
+  th, td { border: 1px solid #000; padding: 3px 4px; text-align: center; color: #000000 !important; word-wrap: break-word; }
+  th { background: #e0e7ff; font-weight: 700; }
+  .left { text-align: left; }
+  .bold { font-weight: 700; }
+  .bg-sub { background: #f1f5f9; }
+  .bg-total { background: #fef9c3; font-weight: 700; }
+  .bg-tax { background: #dcfce7; font-weight: 700; }
+
+  input[type="text"], input[type="number"], select.cell-select, textarea.school-box {
+    width: 100%; border: none; background: transparent; font-size: 11.5px; color: #000000 !important;
+    outline: none; text-align: center; font-weight: 700;
+  }
+  input[type="text"], textarea.school-box { text-transform: uppercase; }
+  textarea.school-box { resize: none; overflow: hidden; line-height: 1.25; vertical-align: middle; font-family: inherit; }
+  input:focus, textarea:focus, select.cell-select:focus { background: #fef08a; }
+
+  .month-wrap { display: flex; justify-content: center; align-items: center; gap: 3px; }
+  .yr-inp { width: 38px !important; text-align: center !important; border-bottom: 1px dashed #666 !important; font-size: 11px !important; }
+
+  .mid-section { display: flex; gap: 8px; margin-top: 6px; align-items: stretch; }
+  .mid-left { width: 62%; display: flex; flex-direction: column; }
+  .mid-right { width: 38%; display: flex; flex-direction: column; }
+  .mid-left table, .mid-right table { height: 100%; }
+
+  .sign-footer {
+    margin-top: 20px; display: flex; justify-content: space-between; align-items: flex-end;
+    padding: 12px 8px 4px 8px; font-weight: 700; font-size: 12px; color: #000000 !important;
+  }
+  .sign-box { text-align: center; border-top: 1.5px solid #000; padding-top: 3px; width: 210px; }
+
+  /* Summary Modal */
+  .modal {
+    display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.6); z-index: 999; overflow: auto; padding: 20px;
+  }
+  .modal-content {
+    background: #fff; max-width: 1100px; margin: 0 auto; padding: 20px; border-radius: 8px; border: 2px solid #000;
+  }
+
+  /* Exact Full-Page A4 Print */
+  @media print {
+    @page { size: A4 portrait; margin: 5mm; }
+    html, body { width: 100%; height: 286mm; margin: 0; padding: 0; background: #fff; }
+    .toolbar, .settings-bar, .no-print { display: none !important; }
+    .sheet {
+      width: 100% !important; max-width: 100% !important; height: 285mm !important;
+      padding: 2mm !important; box-shadow: none !important; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    table { font-size: 9.5px !important; }
+    th, td { padding: 1.5px 3px !important; color: #000000 !important; }
+    .form-title { font-size: 13px !important; padding: 3px !important; background: #e2e8f0 !important; -webkit-print-color-adjust: exact; }
+    th, .bg-sub, .bg-total, .bg-tax { -webkit-print-color-adjust: exact; }
+    input, select, textarea { font-size: 9.5px !important; color: #000000 !important; }
+    .yr-inp { border-bottom: none !important; width: 32px !important; }
+    select.cell-select { appearance: none; -webkit-appearance: none; }
+    .sign-footer { margin-top: 14px !important; font-size: 10.5px !important; }
+    body.printing-summary .sheet { display: none !important; }
+    body.printing-summary .modal { position: static; background: none; padding: 0; display: block !important; }
+    body.printing-summary .modal-content { border: none; padding: 0; max-width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <h2>📊 आयकर आगणन सॉफ्टवेयर (v15)</h2>
+  <div class="btn-group">
+    <select id="teacherList" class="master-select" onchange="loadTeacher(this.value)">
+      <option value="">-- सेव किए गए शिक्षक चुनें (0) --</option>
+    </select>
+    <button class="btn-new" onclick="newForm()">➕ नया</button>
+    <button class="btn-save" onclick="saveTeacher()">💾 Save</button>
+    <button class="btn-del" onclick="deleteTeacher()">🗑️ Delete</button>
+    <button class="btn-sum" onclick="openSummary()">📋 Master Summary</button>
+    <button class="btn-print" onclick="printForm()">🖨️ A4 Print / PDF</button>
+    <button class="btn-excel" onclick="exportAllToExcel()">📥 Master Excel (.xls)</button>
+  </div>
+</div>
+
+<div class="settings-bar">
+  <span>टैक्स विकल्प:
+    <select id="regimeSelect" onchange="onRegimeChange()">
+      <option value="NEW" selected>विकल्प-2 (नया स्लैब)</option>
+      <option value="OLD">विकल्प-1 (पुराना स्लैब)</option>
+    </select>
+  </span>
+  <span>वृद्धि माह (Increment):
+    <select id="incMonth" onchange="applyIncrementFromMarch()">
+      <option value="NONE" selected>कोई नहीं (None)</option>
+      <option value="JULY">जुलाई (July +3%)</option>
+      <option value="JAN">जनवरी (January +3%)</option>
+    </select>
+  </span>
+  <span>H.R.A. श्रेणी:
+    <select id="hraCat" onchange="recalcAll(true)">
+      <option value="A" selected>श्रेणी-अ (लखनऊ/कानपुर आदि)</option>
+      <option value="B">श्रेणी-ब (मध्यम नगर)</option>
+      <option value="C">श्रेणी-स (ग्रामीण / अवर्गीकृत)</option>
+      <option value="MANUAL">मैनुअल</option>
+    </select>
+  </span>
+  <span>मासिक HRA (₹):
+    <input type="number" id="customHraRate" value="5620" style="width:54px;" oninput="applyManualHraRate()">
+  </span>
+  <span>D.A.%:
+    मार्च-जून <input type="number" id="daRate1" value="53" onchange="recalcAll(true)">
+    जुलाई-दिस. <input type="number" id="daRate2" value="55" onchange="recalcAll(true)">
+    जन.-फर. <input type="number" id="daRate3" value="58" onchange="recalcAll(true)">
+  </span>
+  <span><label><input type="checkbox" id="autoNPS" checked onchange="recalcAll(true)"> ऑटो 10% NPS</label></span>
+</div>
+
+<div class="sheet" id="printableArea">
+  <div>
+    <div class="form-title" id="formTitleText">आयकर आगणन (विकल्प-2 नया)</div>
+    <table>
+      <tr>
+        <td class="bold" style="width:36%;">वित्त वर्ष: 
+          <select id="fySelect" class="cell-select" style="width:95px;" onchange="updateFY()">
+            <option value="2024">2024-25</option>
+            <option value="2025" selected>2025-26</option>
+            <option value="2026">2026-27</option>
+            <option value="2027">2027-28</option>
+          </select>
+        </td>
+        <td style="width:24%;"></td>
+        <td class="bold" style="width:40%;">कर निर्धारण वर्ष: <span id="ayDisplay">2026-27</span></td>
+      </tr>
+      <tr>
+        <td class="bold">नाम: <input type="text" id="tName" placeholder="शिक्षक/कर्मचारी का नाम" style="width:78%;"></td>
+        <td class="bold">लिंग: 
+          <select id="tGender" class="cell-select" style="width:45px;">
+            <option value="M">M</option>
+            <option value="F">F</option>
+          </select>
+        </td>
+        <td class="bold">पद: 
+          <select id="tDesig" class="cell-select" style="width:75%;" onchange="onDesigChange()">
+            <option value="PRINCIPAL">PRINCIPAL (Level-12)</option>
+            <option value="LECTURER" selected>LECTURER (Level-8)</option>
+            <option value="ASTT. TEACHER">ASTT. TEACHER (Level-7)</option>
+            <option value="HEAD CLERK">HEAD CLERK (Level-6)</option>
+            <option value="CLERK">CLERK (Level-3/4)</option>
+            <option value="KARAMCHARI">KARAMCHARI (Level-1/2)</option>
+            <option value="OTHER">अन्य (खुद लिखें / CUSTOM)</option>
+          </select>
+          <div id="customDesigWrap" style="display:none; align-items:center; justify-content:center; gap:3px; width:78%;">
+            <input type="text" id="tCustomDesig" placeholder="पद का नाम लिखें" style="border-bottom:1px solid #000; width:85%;">
+            <button type="button" class="no-print" onclick="resetDesigDropdown()" title="वापस लिस्ट पर जाएं" style="padding:1px 5px; font-size:10px; background:#475569;">↩</button>
+          </div>
+        </td>
+      </tr>
+      <tr>
+        <td class="bold">जन्मतिथि: <input type="text" id="tDob" placeholder="DD/MM/YYYY" style="width:62%;"></td>
+        <td colspan="2" class="bold">पैन नं० (अनिवार्य साफ अक्षरों में): <input type="text" id="tPan" maxlength="10" placeholder="ABCDE1234F" style="width:42%;"></td>
+      </tr>
+      <tr>
+        <td class="bold" style="vertical-align:middle;">विद्यालय का नाम:<br>
+          <textarea id="tSchool" class="school-box" rows="2">RAMADHEEN SINGH INTER COLLEGE, BABUGANJ</textarea>
+        </td>
+        <td class="bold" style="vertical-align:middle;">शिक्षा क्षेत्र:<br><input type="text" id="tBlock" value="LUCKNOW"></td>
+        <td class="bold" style="vertical-align:middle;">जनपद:<br><input type="text" id="tDist" value="LUCKNOW"></td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- Salary Table -->
+  <table style="margin-top:5px;" id="salaryTable">
+    <thead>
+      <tr>
+        <th style="width:13%;">माह एवं वर्ष</th>
+        <th style="width:10%;">मूल वेतन</th>
+        <th style="width:10%;">महंगाई भत्ता<br>(D.A.)</th>
+        <th style="width:9%;">मकान किराया<br>(H.R.A.)</th>
+        <th style="width:9%;">वैयक्तिक वेतन</th>
+        <th style="width:11%;">योग<br>(2+3+4+5)</th>
+        <th style="width:11%;">नवीन पेंशन योजना<br>(N.P.S. 10%)</th>
+        <th style="width:9%;">सामान्य भविष्य निधि<br>(G.P.F.)</th>
+        <th style="width:9%;">सामूहिक बीमा</th>
+        <th style="width:9%;">अग्रिम टैक्स</th>
+      </tr>
+      <tr class="bg-sub">
+        <th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th>
+      </tr>
+    </thead>
+    <tbody id="monthsBody"></tbody>
+    <tfoot>
+      <tr>
+        <td class="bold">बोनस</td>
+        <td><input type="number" id="bonus_basic" value="0" oninput="recalcAll(true)"></td>
+        <td><input type="number" id="bonus_da" value="0" oninput="recalcAll(true)"></td>
+        <td><input type="number" id="bonus_hra" value="0" oninput="recalcAll(true)"></td>
+        <td><input type="number" id="bonus_pers" value="0" oninput="recalcAll(true)"></td>
+        <td class="bold" id="bonus_tot">0</td>
+        <td><input type="number" id="bonus_nps" value="0" oninput="recalcAll(false)"></td>
+        <td><input type="number" id="bonus_gpf" value="0" oninput="recalcAll(false)"></td>
+        <td><input type="number" id="bonus_gis" value="0" oninput="recalcAll(false)"></td>
+        <td><input type="number" id="bonus_tax" value="0" oninput="recalcAll(false)"></td>
+      </tr>
+      <tr>
+        <td rowspan="2" class="bold">अवशेष D.A.</td>
+        <td><input type="number" id="daArr1_basic" value="0" oninput="recalcAll(true)"></td>
+        <td><input type="number" id="daArr1_da" value="0" oninput="recalcAll(true)"></td>
+        <td><input type="number" id="daArr1_hra" value="0" oninput="recalcAll(true)"></td>
+        <td><input type="number" id="daArr1_pers" value="0" oninput="recalcAll(true)"></td>
+        <td class="bold" id="daArr1_tot">0</td>
+        <td><input type="number" id="daArr1_nps" value="0" oninput="recalcAll(false)"></td>
+        <td><input type="number" id="daArr1_gpf" value="0" oninput="recalcAll(false)"></td>
+        <td><input type="number" id="daArr1_gis" value="0" oninput="recalcAll(false)"></td>
+        <td><input type="number" id="daArr1_tax" value="0" oninput="recalcAll(false)"></td>
+      </tr>
+      <tr>
+        <td><input type="number" id="daArr2_basic" value="0" oninput="recalcAll(true)"></td>
+        <td><input type="number" id="daArr2_da" value="0" oninput="recalcAll(true)"></td>
+        <td><input type="number" id="daArr2_hra" value="0" oninput="recalcAll(true)"></td>
+        <td><input type="number" id="daArr2_pers" value="0" oninput="recalcAll(true)"></td>
+        <td class="bold" id="daArr2_tot">0</td>
+        <td><input type="number" id="daArr2_nps" value="0" oninput="recalcAll(false)"></td>
+        <td><input type="number" id="daArr2_gpf" value="0" oninput="recalcAll(false)"></td>
+        <td><input type="number" id="daArr2_gis" value="0" oninput="recalcAll(false)"></td>
+        <td><input type="number" id="daArr2_tax" value="0" oninput="recalcAll(false)"></td>
+      </tr>
+      <tr class="bg-total">
+        <td>योग</td>
+        <td id="sum_basic">0</td>
+        <td id="sum_da">0</td>
+        <td id="sum_hra">0</td>
+        <td id="sum_pers">0</td>
+        <td id="sum_tot">0</td>
+        <td id="sum_nps">0</td>
+        <td id="sum_gpf">0</td>
+        <td id="sum_gis">0</td>
+        <td id="sum_tax">0</td>
+      </tr>
+    </tfoot>
+  </table>
+
+  <!-- Mid Section -->
+  <div class="mid-section">
+    <div class="mid-left">
+      <table>
+        <tr>
+          <td class="left bold" style="width:76%;">1. कुल आय (कॉलम 6 का योग)</td>
+          <td class="bold" id="c1_gross">0</td>
+        </tr>
+        <tr>
+          <td class="left">2. जोड़ें एन.पी.एस. नियोक्ता अंशदान 14%</td>
+          <td><input type="number" id="c2_empNpsAdd" value="0" oninput="recalcTax()"></td>
+        </tr>
+        <tr>
+          <td class="left">3. घटायें एन.पी.एस. में नियोक्ता अंशदान अधिकतम 14% (80CCD(2))</td>
+          <td><input type="number" id="c3_empNpsDed" value="0" oninput="recalcTax()"></td>
+        </tr>
+        <tr>
+          <td class="left">4. घटायें मकान किराया भत्ता धारा 10 अथवा भवन ऋण ब्याज धारा 24</td>
+          <td><input type="number" id="c4_hraDed" value="0" oninput="recalcTax()"></td>
+        </tr>
+        <tr>
+          <td class="left">5. घटायें मानक कटौती (नया: 75000 / पुराना: 50000)</td>
+          <td><input type="number" id="c5_stdDed" value="75000" oninput="recalcTax()"></td>
+        </tr>
+        <tr class="bg-sub">
+          <td class="left bold">6. शेष आय (1+2-3-4-5)</td>
+          <td class="bold" id="c6_balInc">0</td>
+        </tr>
+        <tr>
+          <td class="left">7. अन्य आय</td>
+          <td><input type="number" id="c7_otherInc" value="0" oninput="recalcTax()"></td>
+        </tr>
+        <tr class="bg-sub">
+          <td class="left bold">8. सकल आय (6+7)</td>
+          <td class="bold" id="c8_totGross">0</td>
+        </tr>
+        <tr>
+          <td colspan="2" class="left bold bg-sub">9. Chapter VI A की छूट :-</td>
+        </tr>
+        <tr>
+          <td class="left">(a) धारा 80C (बचत राशियाँ अधिकतम 1.5 लाख - पुराना विकल्प हेतु)</td>
+          <td><input type="number" id="c9a_80c" value="0" oninput="recalcTax()"></td>
+        </tr>
+        <tr>
+          <td class="left">(b) दिव्यांग छूट धारा 80U आदि</td>
+          <td><input type="number" id="c9b_80u" value="0" oninput="recalcTax()"></td>
+        </tr>
+        <tr>
+          <td class="left">(c) अन्य छूट (80D/80DD/80DDB/80E/80G/80CCD(1B))</td>
+          <td><input type="number" id="c9c_other" value="0" oninput="recalcTax()"></td>
+        </tr>
+        <tr class="bg-sub">
+          <td class="left bold">10. कुल योग (a+b+c)</td>
+          <td class="bold" id="c10_dedTot">0</td>
+        </tr>
+        <tr class="bg-total">
+          <td class="left bold">11. कर यो आय (8-10)</td>
+          <td class="bold" id="c11_taxable">0</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="mid-right">
+      <table>
+        <thead>
+          <tr><th colspan="2">धारा 80C का विवरण</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="left" style="width:68%;">1. G.P.F. की कटौती</td><td class="bold" id="d80_gpf">0</td></tr>
+          <tr><td class="left">2. L.I.C. में जमा</td><td><input type="number" id="d80_lic" value="0" oninput="recalc80C();recalcTax()"></td></tr>
+          <tr><td class="left">3. Tuition Fee Paid</td><td><input type="number" id="d80_fee" value="0" oninput="recalc80C();recalcTax()"></td></tr>
+          <tr><td class="left">4. N.S.C.</td><td><input type="number" id="d80_nsc" value="0" oninput="recalc80C();recalcTax()"></td></tr>
+          <tr><td class="left">5. 5 Year F.D.R.</td><td><input type="number" id="d80_fdr" value="0" oninput="recalc80C();recalcTax()"></td></tr>
+          <tr><td class="left">6. P.P.F. में जमा</td><td><input type="number" id="d80_ppf" value="0" oninput="recalc80C();recalcTax()"></td></tr>
+          <tr><td class="left">7. Housing Loan (मूलधन)</td><td><input type="number" id="d80_hl" value="0" oninput="recalc80C();recalcTax()"></td></tr>
+          <tr><td class="left">8. सुकन्या समृद्धि योजना</td><td><input type="number" id="d80_ssy" value="0" oninput="recalc80C();recalcTax()"></td></tr>
+          <tr><td class="left">9. G.I.S. की कटौती</td><td class="bold" id="d80_gis">0</td></tr>
+          <tr><td class="left">10. N.P.S. (स्वयं)</td><td class="bold" id="d80_nps">0</td></tr>
+          <tr class="bg-total"><td class="left bold">योग :-</td><td class="bold" id="d80_total">0</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Tax Slab Table -->
+  <table style="margin-top:5px;">
+    <thead>
+      <tr>
+        <th style="width:56%;">आयकर आगणन स्लैब</th>
+        <th style="width:19%;">स्लैब दर</th>
+        <th style="width:25%;">आंगणन (Tax)</th>
+      </tr>
+    </thead>
+    <tbody id="slabBody"></tbody>
+    <tfoot>
+      <tr class="bg-sub"><td colspan="2" class="left bold">12. आयकर का योग</td><td class="bold" id="t12_slabTot">0</td></tr>
+      <tr><td colspan="2" class="left" id="rebateLabel">13. घटायें धारा 87(A) की छूट (कर यो आय 12 लाख तक होने पर)</td><td><input type="number" id="t13_rebate" value="0" oninput="recalcFinalTax()"></td></tr>
+      <tr class="bg-sub"><td colspan="2" class="left bold">14. कुल आयकर (12-13)</td><td class="bold" id="t14_netTax">0</td></tr>
+      <tr><td colspan="2" class="left">15. स्वास्थ्य एवं शिक्षा उपकर (कुल आयकर का 4%)</td><td class="bold" id="t15_cess">0</td></tr>
+      <tr class="bg-sub"><td colspan="2" class="left bold">16. देय आयकर (14+15)</td><td class="bold" id="t16_payable">0</td></tr>
+      <tr><td colspan="2" class="left">17. घटायें धारा 89(1) की छूट</td><td><input type="number" id="t17_relief" value="0" oninput="recalcFinalTax()"></td></tr>
+      <tr><td colspan="2" class="left">18. घटायें अग्रिम आयकर (कॉलम 10 का योग)</td><td class="bold" id="t18_advTax">0</td></tr>
+      <tr class="bg-tax"><td colspan="2" class="left bold">19. शुद्ध देय आयकर (16-17-18)</td><td class="bold" id="t19_balanceTax">0</td></tr>
+    </tfoot>
+  </table>
+
+  <!-- Signatures -->
+  <div class="sign-footer">
+    <div>दिनांक: <input type="text" id="signDate" placeholder="____/____/2026" style="width:110px; border-bottom:1px solid #000;"></div>
+    <div class="sign-box">हस्ताक्षर अध्यापक / कर्मचारी</div>
+    <div class="sign-box">हस्ताक्षर एवं मुहर प्रधानाचार्य</div>
+  </div>
+</div>
+
+<!-- Master Summary Modal -->
+<div id="summaryModal" class="modal">
+  <div class="modal-content">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h3 style="margin:0;">📋 सामूहिक आयकर विवरण (Master Summary Report)</h3>
+      <div class="no-print" style="display:flex; gap:8px;">
+        <button class="btn-print" onclick="printSummary()">🖨️ Print Summary</button>
+        <button class="btn-del" onclick="closeSummary()">✖ बंद करें</button>
+      </div>
+    </div>
+    <table id="summaryTable">
+      <thead>
+        <tr>
+          <th style="width:6%;">क्र.सं.</th>
+          <th style="width:20%;">शिक्षक/कर्मचारी का नाम</th>
+          <th style="width:13%;">पद</th>
+          <th style="width:13%;">पैन नं०</th>
+          <th style="width:9%;">विकल्प</th>
+          <th style="width:10%;">सकल आय</th>
+          <th style="width:10%;">कर यो आय</th>
+          <th style="width:10%;">कुल देय कर</th>
+          <th style="width:9%;">शेष देय कर</th>
+        </tr>
+      </thead>
+      <tbody id="summaryBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+const DEFAULT_COLLEGE_NAME = "RAMADHEEN SINGH INTER COLLEGE, BABUGANJ";
+const monthNames = ["मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितम्बर", "अक्टूबर", "नवम्बर", "दिसम्बर", "जनवरी", "फरवरी"];
+
+const upPostHraTable = {
+  "PRINCIPAL":     { A: 8960, B: 4480, C: 2980 },
+  "LECTURER":      { A: 5620, B: 2810, C: 1870 },
+  "ASTT. TEACHER": { A: 5520, B: 2760, C: 1840 },
+  "HEAD CLERK":    { A: 4040, B: 2020, C: 1340 },
+  "CLERK":         { A: 2400, B: 1200, C: 800  },
+  "KARAMCHARI":    { A: 2200, B: 1100, C: 730  }
+};
+
+function getDesigAutoHra(desig, cat) {
+  if (cat === "MANUAL") return null;
+  if (upPostHraTable[desig]) {
+    return upPostHraTable[desig][cat];
+  }
+  return cat === "A" ? 4040 : (cat === "B" ? 2020 : 1340);
+}
+
+// 7th Pay Matrix 3% Increment rounded to nearest 100
+function calcNextIncrementBasic(basic) {
+  if (!basic || basic <= 0) return 0;
+  let raw = basic * 1.03;
+  return Math.round(raw / 100) * 100;
+}
+
+function applyIncrementFromMarch() {
+  const marchBasic = parseFloat(document.getElementById("basic_0").value) || 0;
+  const incType = document.getElementById("incMonth").value;
+  if (marchBasic <= 0) {
+    recalcAll(true);
+    return;
+  }
+  const incBasic = calcNextIncrementBasic(marchBasic);
+  for (let j = 1; j < 12; j++) {
+    if (incType === "JULY" && j >= 4) {
+      document.getElementById(`basic_${j}`).value = incBasic;
+    } else if (incType === "JAN" && j >= 10) {
+      document.getElementById(`basic_${j}`).value = incBasic;
+    } else {
+      document.getElementById(`basic_${j}`).value = marchBasic;
+    }
+  }
+  recalcAll(true);
+}
+
+function onDesigChange() {
+  const sel = document.getElementById("tDesig");
+  const wrap = document.getElementById("customDesigWrap");
+  if (sel.value === "OTHER") {
+    sel.style.display = "none";
+    wrap.style.display = "inline-flex";
+    document.getElementById("tCustomDesig").focus();
+  } else {
+    sel.style.display = "inline-block";
+    wrap.style.display = "none";
+  }
+  recalcAll(true);
+}
+
+function resetDesigDropdown() {
+  const sel = document.getElementById("tDesig");
+  sel.value = "LECTURER";
+  document.getElementById("tCustomDesig").value = "";
+  onDesigChange();
+}
+
+function getEffectiveDesig(rec) {
+  if (rec) {
+    return rec.tDesig === "OTHER" ? (rec.tCustomDesig || "").toUpperCase() : (rec.tDesig || "");
+  }
+  const sel = document.getElementById("tDesig");
+  return sel.value === "OTHER" ? document.getElementById("tCustomDesig").value.trim().toUpperCase() : sel.value;
+}
+
+function applyManualHraRate() {
+  const rate = parseFloat(document.getElementById("customHraRate").value) || 0;
+  for (let i = 0; i < 12; i++) {
+    let b = parseFloat(document.getElementById(`basic_${i}`).value) || 0;
+    if (b > 0) {
+      document.getElementById(`hra_${i}`).value = rate;
+    }
+  }
+  recalcAll(false);
+}
+
+function initTable() {
+  const tbody = document.getElementById("monthsBody");
+  tbody.innerHTML = "";
+  for (let i = 0; i < 12; i++) {
+    let tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td class="bold"><div class="month-wrap"><span>${monthNames[i]}</span><input type="text" class="yr-inp" id="mYear_${i}" value="2025"></div></td>
+      <td><input type="number" id="basic_${i}" value="0" oninput="onBasicChange(${i})"></td>
+      <td><input type="number" id="da_${i}" value="0" oninput="recalcAll(false)"></td>
+      <td><input type="number" id="hra_${i}" value="0" oninput="onHraCellChange(${i})"></td>
+      <td><input type="number" id="pers_${i}" value="0" oninput="recalcAll(false)"></td>
+      <td class="bold" id="rowTot_${i}">0</td>
+      <td><input type="number" id="nps_${i}" value="0" oninput="recalcAll(false)"></td>
+      <td><input type="number" id="gpf_${i}" value="0" oninput="recalcAll(false)"></td>
+      <td><input type="number" id="gis_${i}" value="0" oninput="recalcAll(false)"></td>
+      <td><input type="number" id="tax_${i}" value="0" oninput="recalcAll(false)"></td>
+    `;
+    tbody.appendChild(tr);
+  }
+  updateFY();
+  renderSlabs();
+  const initHra = getDesigAutoHra(document.getElementById("tDesig").value, document.getElementById("hraCat").value);
+  if (initHra !== null) document.getElementById("customHraRate").value = initHra;
+}
+
+function updateFY() {
+  const startYr = parseInt(document.getElementById("fySelect").value);
+  const nextYr = startYr + 1;
+  const ayNext = (nextYr + 1).toString().slice(-2);
+  document.getElementById("ayDisplay").innerText = `${nextYr}-${ayNext}`;
+  for (let i = 0; i < 12; i++) {
+    document.getElementById(`mYear_${i}`).value = i < 10 ? startYr : nextYr;
+  }
+}
+
+function onBasicChange(idx) {
+  if (idx === 0) {
+    applyIncrementFromMarch();
+  } else {
+    recalcAll(true);
+  }
+}
+
+function onHraCellChange(idx) {
+  let hVal = parseFloat(document.getElementById(`hra_${idx}`).value) || 0;
+  if (idx === 0) {
+    for (let j = 1; j < 12; j++) {
+      let b = parseFloat(document.getElementById(`basic_${j}`).value) || 0;
+      if (b > 0 && (parseFloat(document.getElementById(`hra_${j}`).value) || 0) === 0) {
+        document.getElementById(`hra_${j}`).value = hVal;
+      }
+    }
+  }
+  recalcAll(false);
+}
+
+function onRegimeChange() {
+  const reg = document.getElementById("regimeSelect").value;
+  document.getElementById("formTitleText").innerText = reg === "NEW" ? "आयकर आगणन (विकल्प-2 नया)" : "आयकर आगणन (विकल्प-1 पुराना)";
+  document.getElementById("c5_stdDed").value = reg === "NEW" ? 75000 : 50000;
+  document.getElementById("rebateLabel").innerText = reg === "NEW"
+    ? "13. घटायें धारा 87(A) की छूट (कर यो आय 12 लाख तक होने पर)"
+    : "13. घटायें धारा 87(A) की छूट (कर यो आय 5 लाख तक होने पर)";
+  renderSlabs();
+  recalc80C();
+  recalcTax();
+}
+
+function renderSlabs() {
+  const reg = document.getElementById("regimeSelect").value;
+  const sb = document.getElementById("slabBody");
+  if (reg === "NEW") {
+    sb.innerHTML = `
+      <tr><td class="left">(1) 400000 तक</td><td>0%</td><td class="bold" id="slab1">0</td></tr>
+      <tr><td class="left">(2) 400001 से 800000 तक</td><td>5%</td><td class="bold" id="slab2">0</td></tr>
+      <tr><td class="left">(3) 800001 से 1200000 तक</td><td>10%</td><td class="bold" id="slab3">0</td></tr>
+      <tr><td class="left">(4) 1200001 से 1600000 तक</td><td>15%</td><td class="bold" id="slab4">0</td></tr>
+      <tr><td class="left">(5) 1600001 से 2000000 तक</td><td>20%</td><td class="bold" id="slab5">0</td></tr>
+      <tr><td class="left">(6) 2000001 से 2400000 तक</td><td>25%</td><td class="bold" id="slab6">0</td></tr>
+      <tr><td class="left">(7) 2400000 से अधिक</td><td>30%</td><td class="bold" id="slab7">0</td></tr>
+    `;
+  } else {
+    sb.innerHTML = `
+      <tr><td class="left">(1) 250000 तक</td><td>0%</td><td class="bold" id="slab1">0</td></tr>
+      <tr><td class="left">(2) 250001 से 500000 तक</td><td>5%</td><td class="bold" id="slab2">0</td></tr>
+      <tr><td class="left">(3) 500001 से 1000000 तक</td><td>20%</td><td class="bold" id="slab3">0</td></tr>
+      <tr><td class="left">(4) 1000000 से अधिक</td><td>30%</td><td class="bold" id="slab4">0</td></tr>
+    `;
+  }
+}
+
+function getDaRate(mIndex) {
+  if (mIndex <= 3) return parseFloat(document.getElementById("daRate1").value) || 0;
+  if (mIndex <= 9) return parseFloat(document.getElementById("daRate2").value) || 0;
+  return parseFloat(document.getElementById("daRate3").value) || 0;
+}
+
+function recalcAll(autoCalc = true) {
+  let sBasic = 0, sDa = 0, sHra = 0, sPers = 0, sTot = 0, sNps = 0, sGpf = 0, sGis = 0, sTax = 0;
+  let autoNpsChecked = document.getElementById("autoNPS").checked;
+  let hraCat = document.getElementById("hraCat").value;
+  let desigVal = document.getElementById("tDesig").value;
+
+  let postHra = getDesigAutoHra(desigVal, hraCat);
+  if (autoCalc && postHra !== null) {
+    document.getElementById("customHraRate").value = postHra;
+  }
+
+  for (let i = 0; i < 12; i++) {
+    let b = parseFloat(document.getElementById(`basic_${i}`).value) || 0;
+    let p = parseFloat(document.getElementById(`pers_${i}`).value) || 0;
+    let da = parseFloat(document.getElementById(`da_${i}`).value) || 0;
+    let h = parseFloat(document.getElementById(`hra_${i}`).value) || 0;
+
+    if (autoCalc) {
+      da = Math.round((b + p) * getDaRate(i) / 100);
+      document.getElementById(`da_${i}`).value = da;
+      if (postHra !== null) {
+        h = b > 0 ? postHra : 0;
+        document.getElementById(`hra_${i}`).value = h;
+      }
+    }
+
+    let rowSum = b + da + h + p;
+    document.getElementById(`rowTot_${i}`).innerText = rowSum;
+
+    let nps = parseFloat(document.getElementById(`nps_${i}`).value) || 0;
+    if (autoCalc && autoNpsChecked) {
+      nps = Math.round((b + p + da) * 0.10);
+      document.getElementById(`nps_${i}`).value = nps;
+    }
+
+    sBasic += b; sDa += da; sHra += h; sPers += p; sTot += rowSum;
+    sNps += nps;
+    sGpf += parseFloat(document.getElementById(`gpf_${i}`).value) || 0;
+    sGis += parseFloat(document.getElementById(`gis_${i}`).value) || 0;
+    sTax += parseFloat(document.getElementById(`tax_${i}`).value) || 0;
+  }
+
+  ["bonus", "daArr1", "daArr2"].forEach(prefix => {
+    let eb = parseFloat(document.getElementById(`${prefix}_basic`).value) || 0;
+    let eda = parseFloat(document.getElementById(`${prefix}_da`).value) || 0;
+    let eh = parseFloat(document.getElementById(`${prefix}_hra`).value) || 0;
+    let ep = parseFloat(document.getElementById(`${prefix}_pers`).value) || 0;
+    let etot = eb + eda + eh + ep;
+    document.getElementById(`${prefix}_tot`).innerText = etot;
+
+    let enps = parseFloat(document.getElementById(`${prefix}_nps`).value) || 0;
+    if (autoCalc && autoNpsChecked) {
+      enps = Math.round((eb + eda + ep) * 0.10);
+      document.getElementById(`${prefix}_nps`).value = enps;
+    }
+
+    sBasic += eb; sDa += eda; sHra += eh; sPers += ep; sTot += etot;
+    sNps += enps;
+    sGpf += parseFloat(document.getElementById(`${prefix}_gpf`).value) || 0;
+    sGis += parseFloat(document.getElementById(`${prefix}_gis`).value) || 0;
+    sTax += parseFloat(document.getElementById(`${prefix}_tax`).value) || 0;
+  });
+
+  document.getElementById("sum_basic").innerText = sBasic;
+  document.getElementById("sum_da").innerText = sDa;
+  document.getElementById("sum_hra").innerText = sHra;
+  document.getElementById("sum_pers").innerText = sPers;
+  document.getElementById("sum_tot").innerText = sTot;
+  document.getElementById("sum_nps").innerText = sNps;
+  document.getElementById("sum_gpf").innerText = sGpf;
+  document.getElementById("sum_gis").innerText = sGis;
+  document.getElementById("sum_tax").innerText = sTax;
+
+  document.getElementById("c1_gross").innerText = sTot;
+  document.getElementById("t18_advTax").innerText = sTax;
+  document.getElementById("d80_gpf").innerText = sGpf;
+  document.getElementById("d80_gis").innerText = sGis;
+  document.getElementById("d80_nps").innerText = sNps;
+
+  recalc80C();
+  recalcTax();
+}
+
+function recalc80C() {
+  let gpf = parseFloat(document.getElementById("d80_gpf").innerText) || 0;
+  let lic = parseFloat(document.getElementById("d80_lic").value) || 0;
+  let fee = parseFloat(document.getElementById("d80_fee").value) || 0;
+  let nsc = parseFloat(document.getElementById("d80_nsc").value) || 0;
+  let fdr = parseFloat(document.getElementById("d80_fdr").value) || 0;
+  let ppf = parseFloat(document.getElementById("d80_ppf").value) || 0;
+  let hl = parseFloat(document.getElementById("d80_hl").value) || 0;
+  let ssy = parseFloat(document.getElementById("d80_ssy").value) || 0;
+  let gis = parseFloat(document.getElementById("d80_gis").innerText) || 0;
+  let nps = parseFloat(document.getElementById("d80_nps").innerText) || 0;
+  let tot80c = gpf + lic + fee + nsc + fdr + ppf + hl + ssy + gis + nps;
+  document.getElementById("d80_total").innerText = tot80c;
+
+  const reg = document.getElementById("regimeSelect").value;
+  document.getElementById("c9a_80c").value = reg === "OLD" ? Math.min(tot80c, 150000) : 0;
+}
+
+function recalcTax() {
+  let c1 = parseFloat(document.getElementById("c1_gross").innerText) || 0;
+  let c2 = parseFloat(document.getElementById("c2_empNpsAdd").value) || 0;
+  let c3 = parseFloat(document.getElementById("c3_empNpsDed").value) || 0;
+  let c4 = parseFloat(document.getElementById("c4_hraDed").value) || 0;
+  let c5 = parseFloat(document.getElementById("c5_stdDed").value) || 0;
+
+  let c6 = Math.max(0, c1 + c2 - c3 - c4 - c5);
+  document.getElementById("c6_balInc").innerText = c6;
+
+  let c7 = parseFloat(document.getElementById("c7_otherInc").value) || 0;
+  let c8 = c6 + c7;
+  document.getElementById("c8_totGross").innerText = c8;
+
+  let c9a = parseFloat(document.getElementById("c9a_80c").value) || 0;
+  let c9b = parseFloat(document.getElementById("c9b_80u").value) || 0;
+  let c9c = parseFloat(document.getElementById("c9c_other").value) || 0;
+  let c10 = c9a + c9b + c9c;
+  document.getElementById("c10_dedTot").innerText = c10;
+
+  let inc = Math.max(0, c8 - c10);
+  document.getElementById("c11_taxable").innerText = inc;
+
+  const reg = document.getElementById("regimeSelect").value;
+  let slabTot = 0, rebate = 0;
+
+  if (reg === "NEW") {
+    let s1 = 0;
+    let s2 = inc > 400000 ? Math.round(Math.min(inc - 400000, 400000) * 0.05) : 0;
+    let s3 = inc > 800000 ? Math.round(Math.min(inc - 800000, 400000) * 0.10) : 0;
+    let s4 = inc > 1200000 ? Math.round(Math.min(inc - 1200000, 400000) * 0.15) : 0;
+    let s5 = inc > 1600000 ? Math.round(Math.min(inc - 1600000, 400000) * 0.20) : 0;
+    let s6 = inc > 2000000 ? Math.round(Math.min(inc - 2000000, 400000) * 0.25) : 0;
+    let s7 = inc > 2400000 ? Math.round((inc - 2400000) * 0.30) : 0;
+
+    document.getElementById("slab1").innerText = s1;
+    document.getElementById("slab2").innerText = s2;
+    document.getElementById("slab3").innerText = s3;
+    document.getElementById("slab4").innerText = s4;
+    document.getElementById("slab5").innerText = s5;
+    document.getElementById("slab6").innerText = s6;
+    document.getElementById("slab7").innerText = s7;
+
+    slabTot = s1 + s2 + s3 + s4 + s5 + s6 + s7;
+    if (inc <= 1200000) rebate = Math.min(slabTot, 60000);
+  } else {
+    let s1 = 0;
+    let s2 = inc > 250000 ? Math.round(Math.min(inc - 250000, 250000) * 0.05) : 0;
+    let s3 = inc > 500000 ? Math.round(Math.min(inc - 500000, 500000) * 0.20) : 0;
+    let s4 = inc > 1000000 ? Math.round((inc - 1000000) * 0.30) : 0;
+
+    document.getElementById("slab1").innerText = s1;
+    document.getElementById("slab2").innerText = s2;
+    document.getElementById("slab3").innerText = s3;
+    document.getElementById("slab4").innerText = s4;
+
+    slabTot = s1 + s2 + s3 + s4;
+    if (inc <= 500000) rebate = Math.min(slabTot, 12500);
+  }
+
+  document.getElementById("t12_slabTot").innerText = slabTot;
+  document.getElementById("t13_rebate").value = rebate;
+  recalcFinalTax();
+}
+
+function recalcFinalTax() {
+  let slabTot = parseFloat(document.getElementById("t12_slabTot").innerText) || 0;
+  let rebate = parseFloat(document.getElementById("t13_rebate").value) || 0;
+  let netTax = Math.max(0, slabTot - rebate);
+  document.getElementById("t14_netTax").innerText = netTax;
+
+  let cess = Math.round(netTax * 0.04);
+  document.getElementById("t15_cess").innerText = cess;
+
+  let payable = netTax + cess;
+  document.getElementById("t16_payable").innerText = payable;
+
+  let relief = parseFloat(document.getElementById("t17_relief").value) || 0;
+  let advTax = parseFloat(document.getElementById("t18_advTax").innerText) || 0;
+  document.getElementById("t19_balanceTax").innerText = payable - relief - advTax;
+}
+
+function getMasterData() {
+  return JSON.parse(localStorage.getItem("it_master_v15") || localStorage.getItem("it_master_v14") || localStorage.getItem("it_master_v13") || "{}");
+}
+
+function refreshDropdown() {
+  const data = getMasterData();
+  const sel = document.getElementById("teacherList");
+  const keys = Object.keys(data);
+  sel.innerHTML = `<option value="">-- सेव किए गए शिक्षक चुनें (${keys.length}) --</option>`;
+  keys.forEach(k => {
+    let opt = document.createElement("option");
+    opt.value = k;
+    opt.innerText = `${data[k].tName} (${getEffectiveDesig(data[k])}) - ${k}`;
+    sel.appendChild(opt);
+  });
+}
+
+function saveTeacher() {
+  const name = document.getElementById("tName").value.trim().toUpperCase();
+  const pan = document.getElementById("tPan").value.trim().toUpperCase();
+  if (!name) { alert("कृपया शिक्षक/कर्मचारी का नाम भरें!"); return; }
+  const key = pan || name;
+
+  const record = {};
+  document.querySelectorAll("input, select, textarea").forEach(el => {
+    if (el.id && el.id !== "teacherList") {
+      record[el.id] = el.type === "checkbox" ? el.checked : el.value;
+    }
+  });
+  record._summary = {
+    gross: document.getElementById("c8_totGross").innerText,
+    taxable: document.getElementById("c11_taxable").innerText,
+    payable: document.getElementById("t16_payable").innerText,
+    balance: document.getElementById("t19_balanceTax").innerText
+  };
+
+  const master = getMasterData();
+  master[key] = record;
+  localStorage.setItem("it_master_v15", JSON.stringify(master));
+  refreshDropdown();
+  document.getElementById("teacherList").value = key;
+  alert(`✅ ${name} का डेटा सुरक्षित कर लिया गया है!`);
+}
+
+function loadTeacher(key) {
+  if (!key) return;
+  const master = getMasterData();
+  const record = master[key];
+  if (!record) return;
+
+  if (record.regimeSelect) {
+    document.getElementById("regimeSelect").value = record.regimeSelect;
+    onRegimeChange();
+  }
+  Object.keys(record).forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+      if (el.type === "checkbox") el.checked = record[id];
+      else el.value = record[id];
+    }
+  });
+  const sel = document.getElementById("tDesig");
+  const wrap = document.getElementById("customDesigWrap");
+  if (sel.value === "OTHER") {
+    sel.style.display = "none";
+    wrap.style.display = "inline-flex";
+  } else {
+    sel.style.display = "inline-block";
+    wrap.style.display = "none";
+  }
+  recalcAll(false);
+}
+
+function deleteTeacher() {
+  const sel = document.getElementById("teacherList");
+  const key = sel.value;
+  if (!key) { alert("पहले ड्रॉपडाउन से उस शिक्षक को चुनें जिसका रिकॉर्ड डिलीट करना है।"); return; }
+  if (!confirm(`क्या आप वाकई "${key}" का रिकॉर्ड हमेशा के लिए डिलीट करना चाहते हैं?`)) return;
+
+  const master = getMasterData();
+  delete master[key];
+  localStorage.setItem("it_master_v15", JSON.stringify(master));
+  refreshDropdown();
+  newForm(true);
+  alert("🗑️ रिकॉर्ड डिलीट कर दिया गया है।");
+}
+
+function newForm(skipConfirm = false) {
+  if (!skipConfirm && !confirm("क्या आप नया फॉर्म खोलना चाहते हैं?")) return;
+  document.querySelectorAll("input[type='text']").forEach(i => {
+    if (!["tBlock","tDist"].includes(i.id) && !i.id.startsWith("mYear_")) i.value = "";
+  });
+  document.getElementById("tSchool").value = DEFAULT_COLLEGE_NAME;
+  document.getElementById("incMonth").value = "NONE";
+  document.querySelectorAll("input[type='number']").forEach(i => {
+    if (i.id === "c5_stdDed") i.value = document.getElementById("regimeSelect").value === "NEW" ? 75000 : 50000;
+    else if (!["daRate1","daRate2","daRate3","customHraRate"].includes(i.id)) i.value = 0;
+  });
+  resetDesigDropdown();
+  document.getElementById("teacherList").value = "";
+  recalcAll(false);
+}
+
+function openSummary() {
+  const master = getMasterData();
+  const keys = Object.keys(master);
+  const tbody = document.getElementById("summaryBody");
+  tbody.innerHTML = "";
+  if (keys.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="9" class="bold">अभी तक कोई रिकॉर्ड सेव नहीं किया गया है।</td></tr>`;
+  } else {
+    keys.forEach((k, idx) => {
+      const r = master[k];
+      const s = r._summary || { gross: 0, taxable: 0, payable: 0, balance: 0 };
+      tbody.innerHTML += `
+        <tr>
+          <td>${idx + 1}</td>
+          <td class="bold">${r.tName || ''}</td>
+          <td>${getEffectiveDesig(r)}</td>
+          <td>${r.tPan || ''}</td>
+          <td>${r.regimeSelect === 'OLD' ? 'पुराना' : 'नया'}</td>
+          <td>${s.gross}</td>
+          <td>${s.taxable}</td>
+          <td>${s.payable}</td>
+          <td class="bold">${s.balance}</td>
+        </tr>
+      `;
+    });
+  }
+  document.getElementById("summaryModal").style.display = "block";
+}
+
+function closeSummary() {
+  document.getElementById("summaryModal").style.display = "none";
+}
+
+function printForm() {
+  document.body.classList.remove("printing-summary");
+  window.print();
+}
+
+function printSummary() {
+  document.body.classList.add("printing-summary");
+  window.print();
+  document.body.classList.remove("printing-summary");
+}
+
+function exportAllToExcel() {
+  const master = getMasterData();
+  const keys = Object.keys(master);
+  if (keys.length === 0) { alert("पहले कम से कम एक शिक्षक का डेटा Save करें!"); return; }
+
+  const currentKey = document.getElementById("teacherList").value;
+  openSummary();
+  let sumClone = document.getElementById("summaryTable").cloneNode(true);
+  closeSummary();
+
+  let worksheetsXML = `<x:ExcelWorksheet><x:Name>Master_Summary</x:Name><x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet>`;
+  let sheetsHTML = `<div><h3>सामूहिक आयकर विवरण (Master Summary)</h3>${sumClone.outerHTML}</div><br style="page-break-before:always;">`;
+
+  keys.forEach((key, index) => {
+    loadTeacher(key);
+    let safeName = (master[key].tName || `Staff_${index+1}`).replace(/[\\\/\?\*\[\]:]/g, "").substring(0, 26) + `_${index+1}`;
+    worksheetsXML += `<x:ExcelWorksheet><x:Name>${safeName}</x:Name><x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet>`;
+
+    let clone = document.getElementById("printableArea").cloneNode(true);
+    let desigVal = getEffectiveDesig(master[key]);
+    let desigSelClone = clone.querySelector("#tDesig");
+    let customWrapClone = clone.querySelector("#customDesigWrap");
+    if (desigSelClone) {
+      let span = document.createElement("span");
+      span.innerText = desigVal;
+      desigSelClone.parentNode.replaceChild(span, desigSelClone);
+    }
+    if (customWrapClone) customWrapClone.remove();
+
+    clone.querySelectorAll("input, textarea").forEach(inp => {
+      let span = document.createElement("span");
+      span.innerText = inp.value;
+      inp.parentNode.replaceChild(span, inp);
+    });
+    clone.querySelectorAll("select").forEach(sel => {
+      let span = document.createElement("span");
+      span.innerText = sel.options[sel.selectedIndex].text;
+      sel.parentNode.replaceChild(span, sel);
+    });
+    sheetsHTML += `<div>${clone.innerHTML}</div><br style="page-break-before:always;">`;
+  });
+
+  if (currentKey && master[currentKey]) loadTeacher(currentKey);
+
+  const excelDoc = `
+    <html xmlns:o="urn:schemas-microsoft-com:office:office"
+          xmlns:x="urn:schemas-microsoft-com:office:excel"
+          xmlns="http://www.w3.org/TR/REC-html40">
+    <head><meta charset="UTF-8"><style>
+      table { border-collapse: collapse; width: 100%; font-family: Arial, sans-serif; font-size: 10.5pt; color: #000000; }
+      td, th { border: 1px solid #000000; padding: 4px; text-align: center; color: #000000; }
+      th { background-color: #d9e1f2; font-weight: bold; }
+    </style></head>
+    <body>${sheetsHTML}</body></html>`;
+
+  const blob = new Blob([excelDoc], { type: "application/vnd.ms-excel" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "Master_Income_Tax_Record_v15.xls";
+  a.click();
+}
+
+initTable();
+refreshDropdown();
+</script>
+</body>
+</html>
